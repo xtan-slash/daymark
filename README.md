@@ -23,4 +23,8 @@ python3 -m http.server 4173
 Then open `http://localhost:4173`.
 
 No build step or dependencies are required.
+
+## License
+
+MIT
 A focused daily planning PWA with tasks, timers, themes, and local-only storage.
