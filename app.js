@@ -3,27 +3,54 @@ const THEME_KEY = "daymark-theme-v1";
 
 const taskForm = document.querySelector("#taskForm");
 const taskInput = document.querySelector("#taskInput");
+const dateInput = document.querySelector("#dateInput");
+const timeInput = document.querySelector("#timeInput");
+const durationInput = document.querySelector("#durationInput");
 const priorityInput = document.querySelector("#priorityInput");
 const taskList = document.querySelector("#taskList");
 const viewTitle = document.querySelector("#viewTitle");
+const daySubtitle = document.querySelector("#daySubtitle");
 const dateLabel = document.querySelector("#dateLabel");
 const progressRing = document.querySelector("#progressRing");
 const progressPercent = document.querySelector("#progressPercent");
+const taskCount = document.querySelector("#taskCount");
+const timePlanned = document.querySelector("#timePlanned");
+const tasksDone = document.querySelector("#tasksDone");
+const listHeading = document.querySelector("#listHeading");
+const listCount = document.querySelector("#listCount");
+const dailyNote = document.querySelector("#dailyNote");
+const noteStatus = document.querySelector("#noteStatus");
 const timerDisplay = document.querySelector("#timer");
 const timerToggle = document.querySelector("#timerToggle");
 const resetTimer = document.querySelector("#resetTimer");
 const focusTask = document.querySelector("#focusTask");
 const toast = document.querySelector("#toast");
 
+const today = localDate();
 let tasks = loadTasks();
 let currentView = "today";
 let focusTaskId = null;
 let secondsLeft = 25 * 60;
+let focusDurationSeconds = 25 * 60;
 let timerInterval = null;
+
+function localDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 function loadTasks() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!Array.isArray(saved)) return [];
+    return saved.map((task) => ({
+      ...task,
+      scheduledDate: task.scheduledDate || task.createdAt || today,
+      duration: Number(task.duration) || 25,
+      priority: ["low", "medium", "high"].includes(task.priority) ? task.priority : "medium",
+    }));
   } catch {
     return [];
   }
@@ -39,29 +66,58 @@ function escapeHtml(value) {
   return element.innerHTML;
 }
 
-function isToday(task) {
-  return task.createdAt === new Date().toISOString().slice(0, 10);
+function displayDate(date) {
+  if (!date) return "";
+  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00`));
 }
 
 function render() {
-  const visibleTasks = tasks.filter((task) => currentView === "completed" ? task.completed : isToday(task));
-  const todaysTasks = tasks.filter(isToday);
+  const todaysTasks = tasks.filter((task) => task.scheduledDate === today);
   const completedToday = todaysTasks.filter((task) => task.completed).length;
   const percent = todaysTasks.length ? Math.round((completedToday / todaysTasks.length) * 100) : 0;
+  const visibleTasks = tasks
+    .filter((task) => {
+      if (currentView === "completed") return task.completed;
+      if (currentView === "upcoming") return !task.completed && task.scheduledDate !== today;
+      return task.scheduledDate === today;
+    })
+    .sort((a, b) => {
+      const dateOrder = (a.scheduledDate || "").localeCompare(b.scheduledDate || "");
+      return dateOrder || (a.time || "99:99").localeCompare(b.time || "99:99");
+    });
 
   progressPercent.textContent = `${percent}%`;
   progressRing.style.setProperty("--progress", `${percent * 3.6}deg`);
+  taskCount.textContent = todaysTasks.length;
+  tasksDone.textContent = completedToday;
+  const plannedMinutes = todaysTasks.reduce((total, task) => total + task.duration, 0);
+  timePlanned.textContent = plannedMinutes >= 60
+    ? `${Math.floor(plannedMinutes / 60)}h${plannedMinutes % 60 ? ` ${plannedMinutes % 60}m` : ""}`
+    : `${plannedMinutes}m`;
+
+  listHeading.textContent = currentView === "upcoming" ? "Coming up" : currentView === "completed" ? "Things you’ve finished" : "Make today count";
+  listCount.textContent = visibleTasks.length ? `${visibleTasks.length} ${visibleTasks.length === 1 ? "task" : "tasks"}` : "";
+  daySubtitle.textContent = currentView === "today"
+    ? "A little intention goes a long way."
+    : currentView === "upcoming" ? "Your next steps, whenever they’re due." : "Every small win adds up.";
 
   if (!visibleTasks.length) {
-    taskList.innerHTML = `<div class="empty-state">${currentView === "completed" ? "No completed tasks yet." : "Your day is clear. Add a task to begin."}</div>`;
+    const emptyMessage = currentView === "completed"
+      ? "Finished tasks will show up here."
+      : currentView === "upcoming" ? "Nothing on the horizon yet. Schedule a task for another day."
+        : "Your day is clear. Add a task to make a plan.";
+    taskList.innerHTML = `<div class="empty-state"><span class="empty-mark">✳</span><p>${emptyMessage}</p></div>`;
     return;
   }
 
   taskList.innerHTML = visibleTasks.map((task) => `
-    <article class="task ${task.completed ? "completed" : ""}" data-id="${task.id}">
+    <article class="task ${task.completed ? "completed" : ""}" data-id="${escapeHtml(task.id)}">
       <button class="check" type="button" data-action="toggle" aria-label="${task.completed ? "Mark incomplete" : "Mark complete"}">${task.completed ? "✓" : ""}</button>
-      <span class="task-name">${escapeHtml(task.name)}</span>
-      <span class="priority ${task.priority}" title="${task.priority} priority"></span>
+      <div class="task-details">
+        <span class="task-name">${escapeHtml(task.name)}</span>
+        <span class="task-meta">${task.scheduledDate !== today ? `<span>${displayDate(task.scheduledDate)}</span>` : ""}${task.time ? `<span>${escapeHtml(task.time)}</span>` : ""}<span>${task.duration} min</span></span>
+      </div>
+      <span class="priority-label"><span class="priority ${task.priority}"></span>${task.priority}</span>
       <span class="task-actions">
         ${task.completed ? "" : `<button type="button" data-action="focus" aria-label="Focus on task" title="Focus">▶</button>`}
         <button type="button" data-action="delete" aria-label="Delete task" title="Delete">×</button>
@@ -89,13 +145,18 @@ taskForm.addEventListener("submit", (event) => {
     id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
     name,
     priority: priorityInput.value,
+    duration: Number(durationInput.value),
+    scheduledDate: dateInput.value || today,
+    time: timeInput.value,
     completed: false,
-    createdAt: new Date().toISOString().slice(0, 10),
+    createdAt: today,
   });
   taskInput.value = "";
+  timeInput.value = "";
+  dateInput.value = today;
   saveTasks();
   render();
-  showToast("Task added");
+  showToast("Added to your plan");
 });
 
 taskList.addEventListener("click", (event) => {
@@ -111,7 +172,7 @@ taskList.addEventListener("click", (event) => {
     task.completed = !task.completed;
     saveTasks();
     render();
-    showToast(task.completed ? "Marked complete" : "Moved back to today");
+    showToast(task.completed ? "Nice work!" : "Moved back to your plan");
   } else if (button.dataset.action === "delete") {
     tasks = tasks.filter((item) => item.id !== taskId);
     if (focusTaskId === taskId) resetFocus();
@@ -121,6 +182,7 @@ taskList.addEventListener("click", (event) => {
   } else if (button.dataset.action === "focus") {
     focusTaskId = taskId;
     focusTask.textContent = task.name;
+    focusDurationSeconds = task.duration * 60;
     resetTimerState();
     showToast("Focus task selected");
   }
@@ -131,7 +193,7 @@ document.querySelectorAll(".nav-item").forEach((button) => {
     document.querySelectorAll(".nav-item").forEach((item) => item.classList.remove("active"));
     button.classList.add("active");
     currentView = button.dataset.view;
-    viewTitle.textContent = currentView === "completed" ? "Completed" : greeting();
+    viewTitle.textContent = currentView === "completed" ? "Completed" : currentView === "upcoming" ? "Upcoming" : greeting();
     render();
   });
 });
@@ -167,7 +229,7 @@ resetTimer.addEventListener("click", resetTimerState);
 
 function resetTimerState() {
   stopTimer();
-  secondsLeft = 25 * 60;
+  secondsLeft = focusDurationSeconds;
   updateTimer();
   timerToggle.textContent = "Start focus";
 }
@@ -175,6 +237,7 @@ function resetTimerState() {
 function resetFocus() {
   focusTaskId = null;
   focusTask.textContent = "Choose a task to begin";
+  focusDurationSeconds = 25 * 60;
   resetTimerState();
 }
 
@@ -204,19 +267,29 @@ function applyTheme(theme) {
     theme === "dark" ? "#171916" : theme === "cool" ? "#edf2f1" : "#f4efe5";
 }
 
+dailyNote.value = localStorage.getItem(`daymark-note-${today}`) || "";
+dailyNote.addEventListener("input", () => {
+  localStorage.setItem(`daymark-note-${today}`, dailyNote.value);
+  noteStatus.textContent = "Saved";
+  window.clearTimeout(dailyNote.saveTimeout);
+  dailyNote.saveTimeout = window.setTimeout(() => {
+    noteStatus.textContent = "Saved only on this device";
+  }, 1200);
+});
+
 const savedTheme = localStorage.getItem(THEME_KEY) || "warm";
 applyTheme(savedTheme);
 document.querySelectorAll(".theme-dot").forEach((button) => {
   button.classList.toggle("active", button.dataset.theme === savedTheme);
 });
 
-const today = new Date();
 dateLabel.textContent = new Intl.DateTimeFormat("en", {
   weekday: "long",
   month: "long",
   day: "numeric",
-}).format(today);
+}).format(new Date());
 viewTitle.textContent = greeting();
+dateInput.value = today;
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));

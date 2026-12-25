@@ -23,6 +23,10 @@
               <span class="nav-icon" aria-hidden="true">◫</span>
               Today
             </button>
+            <button class="nav-item" type="button" data-view="upcoming">
+              <span class="nav-icon" aria-hidden="true">→</span>
+              Upcoming
+            </button>
             <button class="nav-item" type="button" data-view="completed">
               <span class="nav-icon" aria-hidden="true">✓</span>
               Completed
@@ -42,34 +46,59 @@
           <div>
             <p class="eyebrow" id="dateLabel"></p>
             <h1 id="viewTitle">Good morning</h1>
+            <p class="day-subtitle" id="daySubtitle">A little intention goes a long way.</p>
           </div>
           <div class="progress-ring" id="progressRing" aria-label="Daily progress">
             <span id="progressPercent">0%</span>
           </div>
         </header>
 
+        <section class="day-stats" aria-label="Today's overview">
+          <div class="stat-card"><span class="stat-number" id="taskCount">0</span><span class="stat-label">tasks planned</span></div>
+          <div class="stat-card"><span class="stat-number" id="timePlanned">0m</span><span class="stat-label">time set aside</span></div>
+          <div class="stat-card"><span class="stat-number" id="tasksDone">0</span><span class="stat-label">already done</span></div>
+        </section>
+
         <div class="content-grid">
           <section class="task-column" aria-label="Tasks">
+            <div class="section-heading">
+              <div><p class="eyebrow">Your agenda</p><h2 id="listHeading">Make today count</h2></div>
+              <span id="listCount" class="list-count"></span>
+            </div>
             <form class="quick-add" id="taskForm">
-              <input id="taskInput" type="text" maxlength="100" placeholder="What needs your attention?" aria-label="New task" autocomplete="off" />
-              <select id="priorityInput" aria-label="Priority">
-                <option value="low">Low</option>
-                <option value="medium" selected>Medium</option>
-                <option value="high">High</option>
-              </select>
-              <button type="submit" aria-label="Add task">+</button>
+              <div class="task-entry">
+                <span class="entry-plus" aria-hidden="true">+</span>
+                <input id="taskInput" type="text" maxlength="100" placeholder="Add a task you want to finish" aria-label="New task" autocomplete="off" />
+              </div>
+              <div class="task-options">
+                <label><span class="sr-only">Date</span><input id="dateInput" type="date" aria-label="Task date" /></label>
+                <label><span class="sr-only">Time</span><input id="timeInput" type="time" aria-label="Task time" /></label>
+                <label><span class="sr-only">Estimate</span><select id="durationInput" aria-label="Estimated duration">
+                  <option value="15">15 min</option><option value="25" selected>25 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1.5 hours</option>
+                </select></label>
+                <label><span class="sr-only">Priority</span><select id="priorityInput" aria-label="Priority">
+                  <option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option>
+                </select></label>
+                <button class="add-button" type="submit">Add task</button>
+              </div>
             </form>
             <div class="task-list" id="taskList"></div>
+            <section class="notes-card">
+              <div><p class="eyebrow">A note to yourself</p><h2>What matters today?</h2></div>
+              <textarea id="dailyNote" maxlength="1000" placeholder="Capture a thought, a reminder, or how you want today to feel..."></textarea>
+              <span id="noteStatus" class="note-status">Saved only on this device</span>
+            </section>
           </section>
 
           <aside class="focus-card" aria-label="Focus timer">
             <div class="focus-heading">
-              <span>Focus</span>
+              <span>Focus session</span>
               <button id="resetTimer" type="button" aria-label="Reset timer">↺</button>
             </div>
             <div class="timer" id="timer">25:00</div>
             <p class="focus-task" id="focusTask">Choose a task to begin</p>
             <button class="timer-button" id="timerToggle" type="button">Start focus</button>
+            <p class="focus-hint">One thing at a time. You’ve got this.</p>
           </aside>
         </div>
       </section>

@@ -1,13 +1,14 @@
 # Daymark
 
-Daymark is a calm, local-first daily planner and focus timer for the browser.
+Daymark is a local-first daily planner for turning a to-do list into a realistic plan.
 
 ## Features
 
-- Add, complete, and delete daily tasks
-- Choose a priority and estimate for each task
-- Start a 25-minute focus timer from any task
-- Review progress in a simple daily overview
+- Schedule tasks by date and time
+- Set a priority and time estimate, then see how much time you planned
+- Track daily completion and review upcoming or finished tasks
+- Keep a private daily note alongside your plan
+- Start a 25-minute focus session from any task
 - Switch between warm, cool, and dark themes
 - Keep all data private in browser local storage
 - Install as a PWA for offline use
