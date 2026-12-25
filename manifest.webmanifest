@@ -1,0 +1,10 @@
+{
+  "name": "Daymark",
+  "short_name": "Daymark",
+  "description": "A calm daily planner and focus timer.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4efe5",
+  "theme_color": "#f4efe5",
+  "icons": []
+}

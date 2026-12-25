@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe5" />
+    <meta name="description" content="A calm daily planner and focus timer." />
+    <title>Daymark</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%23f4efe5' stroke='%2325261f' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23d66b45'/%3E%3C/svg%3E" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <a class="brand" href="#" aria-label="Daymark home">
+            <span class="brand-mark"></span>
+            <span>Daymark</span>
+          </a>
+          <nav class="nav" aria-label="Primary">
+            <button class="nav-item active" type="button" data-view="today">
+              <span class="nav-icon" aria-hidden="true">◫</span>
+              Today
+            </button>
+            <button class="nav-item" type="button" data-view="completed">
+              <span class="nav-icon" aria-hidden="true">✓</span>
+              Completed
+            </button>
+          </nav>
+        </div>
+
+        <div class="theme-picker" aria-label="Theme">
+          <button class="theme-dot warm active" type="button" data-theme="warm" aria-label="Warm theme"></button>
+          <button class="theme-dot cool" type="button" data-theme="cool" aria-label="Cool theme"></button>
+          <button class="theme-dot dark" type="button" data-theme="dark" aria-label="Dark theme"></button>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="dateLabel"></p>
+            <h1 id="viewTitle">Good morning</h1>
+          </div>
+          <div class="progress-ring" id="progressRing" aria-label="Daily progress">
+            <span id="progressPercent">0%</span>
+          </div>
+        </header>
+
+        <div class="content-grid">
+          <section class="task-column" aria-label="Tasks">
+            <form class="quick-add" id="taskForm">
+              <input id="taskInput" type="text" maxlength="100" placeholder="What needs your attention?" aria-label="New task" autocomplete="off" />
+              <select id="priorityInput" aria-label="Priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+              <button type="submit" aria-label="Add task">+</button>
+            </form>
+            <div class="task-list" id="taskList"></div>
+          </section>
+
+          <aside class="focus-card" aria-label="Focus timer">
+            <div class="focus-heading">
+              <span>Focus</span>
+              <button id="resetTimer" type="button" aria-label="Reset timer">↺</button>
+            </div>
+            <div class="timer" id="timer">25:00</div>
+            <p class="focus-task" id="focusTask">Choose a task to begin</p>
+            <button class="timer-button" id="timerToggle" type="button">Start focus</button>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
